@@ -11,12 +11,13 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request cancels its older run; pushes are never cancelled.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  quality:
+  verify:
     name: Repository quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -68,7 +69,7 @@ jobs:
   ci-required:
     name: CI required
     if: ${{ always() }}
-    needs: ["quality"]
+    needs: ["verify"]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
